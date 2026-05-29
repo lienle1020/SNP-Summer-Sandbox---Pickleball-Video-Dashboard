@@ -1,0 +1,108 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>SNP Summer Sandbox</title>
+<title>Pickleball Video Dashboard</title>
+<style>
+body { font-family: Arial, sans-serif; margin: 30px; }
+input { padding: 8px; width: 300px; }
+table { border-collapse: collapse; width: 100%; margin-top: 20px; }
+th, td { border: 1px solid #ccc; padding: 8px; }
+th { background: #f3f3f3; }
+</style>
+</head>
+<body>
+<h2>SNP SUMMER SANDBOX - Pickleball Video Dashboard</h2>
+<p>Search for any player name to find matching games and video links.</p>
+
+<input id="search" placeholder="Enter player name..." onkeyup="filterRows()">
+
+<table id="results">
+<thead>
+<tr>
+<th>Date</th>
+<th>Team A</th>
+<th>Team B</th>
+<th>Video Link</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+
+<script>
+const data = [
+['May 05', 'Albert', 'Zab', 'Jeff', 'Rong', 'https://share.pb.vision/video/share/ctbmqmtpjyax?rf=KKJNM938'],
+['May 05', 'Amy', 'Priscilla', 'Saika', 'Pat', 'https://share.pb.vision/video/share/zawkmjgyk0k4?rf=KKJNM938'],
+['May 05', 'Amy', 'Saika', 'Rebecca', 'Victoria', 'https://share.pb.vision/video/share/errzfhq89mzx?rf=KKJNM938'],
+['May 05', 'Anthony', 'Josh', 'Jack', 'Randy', 'https://share.pb.vision/video/share/b3da9umnogxd?rf=KKJNM938'],
+['May 05', 'Anthony', 'Tony', 'Pat', 'Ricky', 'https://share.pb.vision/video/share/mhcsqqmnujjp?rf=KKJNM938'],
+['May 05', 'Jack', 'Josh', 'Anthony', 'Thomas', 'https://share.pb.vision/video/share/ngdnp9mdzuhy?rf=KKJNM938'],
+['May 05', 'Jack', 'Jay', 'Dustin', 'Josh', 'https://share.pb.vision/video/share/cjsdt9yu4ktr?rf=KKJNM938'],
+['May 05', 'Jay', 'Josh', 'Dustin', 'Thomas', 'https://share.pb.vision/video/share/syk31y5vrdgj?rf=KKJNM938'],
+['May 05', 'Karen', 'Kathy', 'Cindy', 'Savannah', 'https://share.pb.vision/video/share/q8oavlkl5bp1?rf=KKJNM938'],
+['May 05', 'Kathy', 'Pei', 'Karen', 'Ricky', 'https://share.pb.vision/video/share/pwsy5k3yfjvm?rf=KKJNM938'],
+['May 05', 'Melissa', 'Priscilla', 'Pei', 'Victoria', 'https://share.pb.vision/video/share/nxe3v6ozbpby?rf=KKJNM938'],
+['May 05', 'Melissa', 'Tony', 'Pei', 'Ricky', 'https://share.pb.vision/video/share/jprc3h6zajfh?rf=KKJNM938'],
+['May 05', 'Melissa', 'Zab', 'Victoria', 'Josh', 'https://share.pb.vision/video/share/ihcixtd5ixeq?rf=KKJNM938'],
+['May 05', 'Pei', 'Ricky', 'Karen', 'Tony', 'https://share.pb.vision/video/share/tostjjzbpykw?rf=KKJNM938'],
+['May 05', 'Pei', 'Thomas', 'Melissa', 'Zab', 'https://share.pb.vision/video/share/qmy4sbaty49n?rf=KKJNM938'],
+['May 05', 'Randy', 'Rong', 'Anthony', 'Jeff', 'https://share.pb.vision/video/share/dzoaa51szdhq?rf=KKJNM938'],
+['May 05', 'Rebecca', 'Tony', 'Melissa', 'Victoria', 'https://share.pb.vision/video/share/r5ehmdyo2ss4?rf=KKJNM938'],
+['May 05', 'Saika', 'Victoria', 'Melissa', 'Rebecca', 'https://share.pb.vision/video/share/j1elfmkw72du?rf=KKJNM938'],
+['May 05', 'Zab', 'Melissa', 'Pei', 'Thomas', 'https://share.pb.vision/video/share/3t0oshowy1j6?rf=KKJNM938'],
+['May 05', 'Albert', 'Dustin', 'Thomas', 'Zab', 'https://share.pb.vision/video/share/0zeoejj2woke?rf=KKJNM938'],
+['May 05', 'Cindy', 'Priscilla', 'Amy', 'Savannha', 'https://share.pb.vision/video/share/rmfrdknh9tvm?rf=KKJNM938'],
+['May 05', 'Cindy', 'Savannah', 'Amy', 'Kathy', 'https://share.pb.vision/video/share/yoylglczcaco?rf=KKJNM938'],
+['May 05', 'Dustin', 'Jack', 'Randy', 'Thomas', 'https://share.pb.vision/video/share/9nwoqzptfsgy?rf=KKJNM938'],
+['May 05', 'Tim', 'Thomas', 'Anthony', 'Pat', 'https://share.pb.vision/video/share/dv2jxj878kpj?rf=KKJNM938'],
+['May 12', 'Albert', 'Josh', 'Pei', 'Jay', 'https://share.pb.vision/video/share/dyu8krfhsjy2?rf=KKJNM938'],
+['May 12', 'Daniel', 'Ricky', 'Jack', 'Tony', 'https://share.pb.vision/video/share/kbxvnahs6bek?rf=KKJNM938'],
+['May 12', 'Jack', 'Randy', 'Tim', 'Tony', 'https://share.pb.vision/video/share/xtt7sidxx96d?rf=KKJNM938'],
+['May 12', 'Daniel', 'Randy', 'Josh', 'Tim', 'https://share.pb.vision/video/share/l0xjjpq8xtsy?rf=KKJNM938'],
+['May 19', 'Jeff', 'Zab', 'Lien', 'Thomas', 'https://share.pb.vision/video/share/k63rerdmviax?rf=KKJNM938'],
+['May 19', 'Anthony', 'Jeff', 'Josh', 'Zab', 'https://share.pb.vision/video/share/408dzww8r99p?rf=KKJNM938'],
+['May 19', 'Kathy', 'Pat', 'Priscilla', 'Tristan', 'https://share.pb.vision/video/share/szrjdsgvpo8g?rf=KKJNM938'],
+['May 19', 'Melissa', 'Pei', 'Victoria', 'Jin', 'https://share.pb.vision/video/share/x9tzjekhweug?rf=KKJNM938'],
+['May 19', 'Pei', 'Jay', 'Albert', 'Jack', 'https://share.pb.vision/video/share/howrb40davxu?rf=KKJNM938'],
+['May 26', 'Amy', 'Kathy', 'Ivy', 'Miranda', 'https://share.pb.vision/video/share/ck09glozltcl?rf=KKJNM938'],
+['May 26', 'Jeff', 'Zab', 'Albert', 'Lien', 'https://share.pb.vision/video/share/p8ur1yunxppi?rf=KKJNM938'],
+['May 26', 'Albert', 'Jeff', 'Jay', 'Zab', 'https://share.pb.vision/video/share/cqz7dnr5nn3b?rf=KKJNM938'],
+['May 26', 'Miranda', 'Albert', 'Pei', 'Anthony', 'https://share.pb.vision/video/share/kamwpo9hyesx?rf=KKJNM938'],
+['May 26', 'Tim', 'Thomas', 'Jack', 'Pat', 'https://share.pb.vision/video/share/qxhrilyuferf?rf=KKJNM938'],
+['May 26', 'Jack', 'Thomas', 'Pat', 'Tim', 'https://share.pb.vision/video/share/k8w7ynit1ivy?rf=KKJNM938'],
+['May 26', 'Pat', 'Thomas', 'Lien', 'Rong', 'https://share.pb.vision/video/share/pmdw2xekfxa9?rf=KKJNM938'],
+['May 26', 'Katty', 'Miranda', 'Cindy', 'Ivy', 'https://share.pb.vision/video/share/frbuvklsqcl7?rf=KKJNM938'],
+['May 26', 'Saika', 'Chi', 'Pei', 'Victoria', 'https://share.pb.vision/video/share/npo7zwsbtypg?rf=KKJNM938'],
+['May 26', 'Lien', 'Rong', 'Pat', 'Thomas', 'https://share.pb.vision/video/share/4efoy9xmr7zo?rf=KKJNM938'],
+['May 26', 'Katty ', 'Miranda', 'Ivy', 'Karen', 'https://share.pb.vision/video/share/cvi5dyx6ehf5?rf=KKJNM938'],
+['May 26', 'Pei', 'Saika', 'Victoria', 'Chi', 'https://share.pb.vision/video/share/0obkywi8h7rc?rf=KKJNM938'],
+['May 26', 'Albert', 'Randy', 'Lien', 'Pat', 'https://share.pb.vision/video/share/z9tvuyrlwcgs?rf=KKJNM938'],
+['May 26', 'Victoria', 'Chi', 'Ivy', 'Katty', 'https://share.pb.vision/video/share/0xki3k6o3mc3?rf=KKJNM938'],
+['May 26', 'Miranda', 'Albert', 'Cindy', 'Rong', 'https://share.pb.vision/video/share/wcvfhkiy0kkz?rf=KKJNM938']
+];
+
+function filterRows() {
+  const q = document.getElementById('search').value.toLowerCase();
+  const tbody = document.querySelector('#results tbody');
+  tbody.innerHTML = '';
+
+  data.forEach(r => {
+    const players = [r[0], r[1], r[2], r[3], r[4]].join(' ').toLowerCase();
+    if(q === '' || players.includes(q)) {
+      const tr = document.createElement('tr');
+      const link = r[5] || '';
+      tr.innerHTML =
+        `<td>${r[0]}</td>
+	 <td>${r[1]} & ${r[2]}</td>
+         <td>${r[3]} & ${r[4]}</td>
+         <td>${link ? '<a href="' + link + '" target="_blank">Play Video</a>' : ''}</td>`;
+      tbody.appendChild(tr);
+    }
+  });
+}
+filterRows();
+</script>
+</body>
+</html>
